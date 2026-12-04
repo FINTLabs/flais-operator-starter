@@ -13,6 +13,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Require tag ref
+        if: github.ref_type != 'tag'
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          echo "::error::Run this workflow from a release tag, not '${REF_NAME}'."
+          exit 1
       - uses: actions/checkout@v7.0.1
       - name: Set version
         run: echo "RELEASE_VERSION=$(echo ${GITHUB_REF#refs/*/} | sed "s/^v//")" >> $GITHUB_ENV
